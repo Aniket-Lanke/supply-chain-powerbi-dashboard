@@ -1,12 +1,12 @@
 ![Supply Chain & Operations Analytics Banner](backgrounds/cover_banner.jpg)
 
-# Supply Chain & Operations Analytics — Power BI Dashboard Project
+# Supply Chain & Operations Analytics — Power BI Dashboard
 
-An executive-ready, **Clean Light Corporate (Blue / Teal)** Power BI dashboard package engineered around Kaggle's **DataCo SMART Supply Chain for Big Data Analysis** dataset (180,519 order items, 53 columns, ~65,752 distinct orders).
+A clean, modern **4-page Power BI dashboard** built on the **DataCo SMART Supply Chain** dataset (Kaggle) to track sales, profit, delivery delays, shipping SLA performance, and fraud risk across global markets.
 
 ---
 
-## Dashboard Preview
+## Dashboard Screenshots
 
 ### 1. Executive Overview
 ![Executive Overview](screenshots/01_executive_overview.jpg)
@@ -22,117 +22,65 @@ An executive-ready, **Clean Light Corporate (Blue / Teal)** Power BI dashboard p
 
 ---
 
-## What's Included
+## What Each Page Shows
 
-| Deliverable | Path | Purpose |
-|---|---|---|
-| **Interactive HTML Prototype** | [`preview/index.html`](preview/index.html) | Open in any browser (works 100% offline!) to explore all 4 pages with live slicers |
-| **Power BI Project (`.pbip`)** | [`pbip/SupplyChainDashboard.pbip`](pbip/SupplyChainDashboard.pbip) | Modern PBIR + TMDL project with Star Schema, 24+ pre-loaded DAX measures, 4 pages & custom theme |
-| **Custom Power BI Theme JSON** | [`theme/SupplyChain_LightCorporate.json`](theme/SupplyChain_LightCorporate.json) | Importable theme (`View -> Themes -> Browse for themes`) with Blue/Teal corporate styling |
-| **Custom Canvas Backgrounds** | [`backgrounds/`](backgrounds/) | 4 pixel-exact `1280×720` rounded-card UI frames (`bg_01`–`bg_04`) + portfolio `cover_banner.jpg` |
-| **Power Query (M) Scripts** | [`scripts/power_query/`](scripts/power_query/) | Modular star-schema ETL with `Encoding = 1252` fix & PII stripping |
-| **DAX Measures & Calendar** | [`scripts/dax/`](scripts/dax/) | Full `Dim_Date.dax` + 35+ organized measures in `Measures_Complete.dax` |
-| **Dataset Guide & Sample CSV** | [`data/`](data/) | Kaggle instructions + 200-row `DataCo_Sample_Template.csv` so `.pbip` refreshes out of the box |
+- **Executive Overview** — Net Sales, Profit, Total Orders, On-Time & Late Delivery KPIs, monthly trend combo chart, delivery status mix, shipping mode late rates, market sales, and order status breakdown.
+- **Logistics & Shipping** — Actual vs. scheduled shipping days, shipping variance, late order count, late delivery risk by country, scheduled vs. actual bar chart, Market × Shipping Mode heatmap matrix, and delay buckets.
+- **Products & Profitability** — Profit margin, average discount rate, units sold, loss-making items, sales vs. margin scatter quadrant, top categories by profit, and a category performance scorecard table.
+- **Risk & Customers** — Unique customers, average order value (AOV), suspected fraud orders, cancellation rate, revenue by customer segment, fraud vs. cancellation by payment type, and a filtered high-risk orders table.
 
 ---
 
-## 1. Dataset Setup (5 Minutes)
+## Key Features
 
-1. Download **DataCo SMART Supply Chain for Big Data Analysis** by `shashwatwork` from Kaggle:  
-   `https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis`
-2. Extract `DataCoSupplyChainDataset.csv` (~95 MB) into `data/`.
-3. **Already included:** `data/DataCo_Sample_Template.csv` (200 rows, exact 53 columns) so you can open and test the `.pbip` project right away before downloading from Kaggle!
-4. When ready to switch to the full 180,519-row file:
-   - Open Power BI Desktop → **Transform data → Edit parameters**
-   - Update `p_SourceFilePath` to point to `data\DataCoSupplyChainDataset.csv`
-   - Click **Close & Apply**
-
-> **Encoding Tip:** The Kaggle CSV uses **Windows-1252** (`Encoding=1252`), not UTF-8, due to accented city/country names. This is already pre-configured in `stg_DataCo_Raw.m` and `expressions.tmdl`.
+- **Clean Light Corporate Theme** (white cards, soft shadows, navy/blue/teal palette)
+- **Synced Slicers** across all pages (`Year`, `Market`, `Shipping Mode`, `Customer Segment`)
+- **Clickable Left Sidebar Navigation** between all 4 pages
+- **Star Schema Data Model** (`Fact_Orders`, `Dim_Date`, `Dim_Customer`, `Dim_Product`, `Dim_Location`, `Dim_Shipping`, `_Measures`)
+- **Dynamic DAX Formatting** (automatic Red/Amber/Green risk colors)
+- **Interactive Offline HTML Preview** (`preview/index.html`)
 
 ---
 
-## 2. Opening the `.pbip` Project in Power BI Desktop
+## Project Structure
 
-1. Enable PBIP preview features if needed: **File → Options and settings → Options → Preview features** → check:
-   - *Power BI Project (.pbip) save option*
-   - *Store semantic model using TMDL format*
-   - *Store reports using enhanced metadata format (PBIR)*
-2. Restart Power BI Desktop and double-click `pbip/SupplyChainDashboard.pbip`.
-3. Click **Refresh** on the Home ribbon to load `DataCo_Sample_Template.csv` (or swap `p_SourceFilePath` to your full Kaggle file).
-4. On each of the 4 pages, apply the matching background image:
-   - Select the page → **Format page → Canvas background → Image → Browse** → pick `bg_01` through `bg_04`
-   - Set **Image fit = Fit** and **Transparency = 0%**.
-5. Because our theme sets visual backgrounds & borders to **Off**, every chart you drop onto a white card frame blends seamlessly!
-
----
-
-## 3. Star Schema Data Model
-
+```text
+supply-chain-powerbi-dashboard/
+├── backgrounds/        # Custom 1280x720 card backgrounds & cover banner
+├── data/               # 200-row sample CSV + Kaggle download guide
+├── pbip/               # Power BI Project (.pbip / PBIR / TMDL)
+├── preview/            # Interactive HTML prototype (works offline)
+├── screenshots/        # Finished Power BI dashboard screenshots
+├── scripts/
+│   ├── dax/            # Calendar table & DAX measures
+│   └── power_query/    # Power Query (M) ETL scripts
+└── theme/              # Custom Power BI Theme JSON
 ```
-           Dim_Date (Date)
-                 │ 1:*
-Dim_Customer ── Fact_Orders ── Dim_Product
-(Customer Id)    (Order Item)   (Product Card Id)
-                 │    │
-    Dim_Location ┘    └ Dim_Shipping
-    (LocationKey)       (Shipping Mode)
-```
-Plus a dedicated **`_Measures`** table organized into 6 display folders:
-1. Sales & Profitability
-2. Orders & Volume
-3. Delivery & SLA
-4. Risk & Exceptions
-5. Time Intelligence
-6. Dynamic Formatting
 
 ---
 
-## 4. Exact Pixel Placement Blueprint (`1280 × 720`)
+## How to Open & Use
 
-Every card in `backgrounds/bg_01`–`bg_04.png` aligns to these exact **Format → General → Properties** coordinates:
-
-### Common Frame (All 4 Pages)
-| Element | X | Y | Width | Height | Notes |
-|---|---|---|---|---|---|
-| Header Title Card | 96 | 20 | 560 | 54 | Title + Subtitle (`[Selected Filter Subtitle]`) |
-| Slicers (4 Dropdowns) | 670–1254 | 22 | 136 each | 50 | Year, Market, Shipping Mode, Segment |
-| Left Nav Buttons (4 transparent) | 12 | 120, 180, 240, 300 | 44 | 42 | Page Navigation actions over rail icons |
-
-### Page 1 — Executive Overview (`bg_01_executive_overview.png`)
-- **KPI Row (Y=96, H=96, W=223):** X = `84`, `323`, `562`, `801`, `1040`
-  - `[Total Net Sales]` · `[Total Profit]` · `[Total Orders]` · `[On-Time Delivery Rate %]` · `[Late Delivery Rate %]`
-- **Row 2 (Y=208, H=252):**
-  - Combo Trend Chart: `X=84, W=726` — `Dim_Date[Year-Month]` + `[Total Net Sales]`, `[Total Profit]`, line `[On-Time Delivery Rate %]`
-  - Delivery Status Donut: `X=826, W=438` — `Fact_Orders[Delivery Status]` + `[Total Order Items]`
-- **Row 3 (Y=476, H=228):**
-  - Shipping Mode Bar: `X=84, W=440` — `Dim_Shipping[Shipping Mode]` + `[Late Delivery Rate %]`
-  - Market Revenue Bar: `X=540, W=392` — `Dim_Location[Market]` + `[Total Net Sales]`
-  - Order Status Bar: `X=948, W=316` — `Fact_Orders[Order Status]` + `[Total Orders]`
-
-### Page 2 — Logistics & Shipping (`bg_02_logistics_shipping.png`)
-- **KPI Row (Y=96, H=96, W=283):** X = `84`, `383`, `682`, `981`
-- **Map:** `X=84, Y=208, W=650, H=256` (Azure Map using `Latitude`/`Longitude`, Bubble Size = `[Total Orders]`, Color = `[Late Rate Color]`)
-- **Scheduled vs Actual:** `X=750, Y=208, W=514, H=256` (Clustered Bar by `Shipping Mode`)
-- **Market × Mode Matrix:** `X=84, Y=480, W=610, H=224` (Conditional heat color rules on `[Late Delivery Rate %]`)
-- **Delay Histogram:** `X=710, Y=480, W=554, H=224` (Column chart by `Fact_Orders[Delay Bucket]`)
-
-### Page 3 — Products & Profitability (`bg_03_products_profitability.png`)
-- **KPI Row (Y=96, H=96, W=283):** X = `84`, `383`, `682`, `981`
-- **Category Scatter:** `X=84, Y=208, W=646, H=252` (`[Total Gross Sales]` vs `[Profit Margin %]`, Size = `[Total Orders]`)
-- **Top Categories Bar:** `X=746, Y=208, W=518, H=252` (`[Total Profit]` by `Category Name`)
-- **Product Scorecard Table:** `X=84, Y=476, W=1180, H=228`
-
-### Page 4 — Risk & Customers (`bg_04_risk_customers.png`)
-- **KPI Row (Y=96, H=96, W=283):** X = `84`, `383`, `682`, `981`
-- **Segment Donut:** `X=84, Y=208, W=500, H=248` (`Dim_Customer[Customer Segment]` + `[Total Net Sales]`)
-- **Payment Risk Bar:** `X=600, Y=208, W=664, H=248` (`[Fraud Rate %]` & `[Cancellation Rate %]` by `Payment Type`)
-- **High-Risk Orders Table:** `X=84, Y=472, W=1180, H=232` (Enable drill-through from other pages!)
+1. **Clone or download** this repository.
+2. **Open in Power BI Desktop:** double-click `pbip/SupplyChainDashboard.pbip` (it loads immediately with the included 200-row sample CSV).
+3. **Optional — Use the full 180,519-row Kaggle dataset:**
+   - Download `DataCoSupplyChainDataset.csv` from [Kaggle — DataCo SMART Supply Chain](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis) and save it inside `data/`.
+   - In Power BI Desktop, go to **Home → Transform data → Edit parameters**.
+   - Update `p_SourceFilePath` to point to `data/DataCoSupplyChainDataset.csv`, click **OK → Close & Apply**.
+4. **Quick browser preview:** open `preview/index.html` directly in any browser.
 
 ---
 
-## 5. Regenerating Backgrounds or Sample CSV
-If you want to tweak colors, card radii, or sample row counts:
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/generate_backgrounds.ps1
-powershell -ExecutionPolicy Bypass -File scripts/generate_sample_csv.ps1
-```
+## Tools & Technologies
+
+- **Power BI Desktop** (PBIP, PBIR, TMDL)
+- **DAX** (measures, time intelligence, dynamic colors)
+- **Power Query (M)** (cleaning, Windows-1252 encoding, star schema modeling)
+- **HTML / CSS / JavaScript** (offline interactive prototype)
+
+---
+
+## Author
+
+**Aniket Lanke**  
+GitHub: [@Aniket-Lanke](https://github.com/Aniket-Lanke)
