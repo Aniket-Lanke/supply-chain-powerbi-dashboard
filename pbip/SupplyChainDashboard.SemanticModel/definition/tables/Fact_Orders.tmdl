@@ -1,0 +1,279 @@
+table Fact_Orders
+	lineageTag: 88888888-8888-4888-8888-000000000001
+
+	column 'Order Item Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 88888888-8888-4888-8888-000000000101
+		summarizeBy: count
+		sourceColumn: Order Item Id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Id'
+		dataType: int64
+		formatString: 0
+		lineageTag: 88888888-8888-4888-8888-000000000102
+		summarizeBy: count
+		sourceColumn: Order Id
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderDate
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 88888888-8888-4888-8888-000000000103
+		summarizeBy: none
+		sourceColumn: OrderDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column ShippingDate
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 88888888-8888-4888-8888-000000000104
+		summarizeBy: none
+		sourceColumn: ShippingDate
+
+		variation Variation
+			isDefault
+			relationship: 53f86acb-7715-4be4-8c4c-424abecd2339
+			defaultHierarchy: LocalDateTable_ddf5eabc-8be2-4daf-b4d2-78ac922bdf43.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 88888888-8888-4888-8888-000000000105
+		summarizeBy: none
+		sourceColumn: Customer Id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Card Id'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 88888888-8888-4888-8888-000000000106
+		summarizeBy: none
+		sourceColumn: Product Card Id
+
+		annotation SummarizationSetBy = Automatic
+
+	column LocationKey
+		dataType: string
+		isHidden
+		lineageTag: 88888888-8888-4888-8888-000000000107
+		summarizeBy: none
+		sourceColumn: LocationKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Shipping Mode'
+		dataType: string
+		isHidden
+		lineageTag: 88888888-8888-4888-8888-000000000108
+		summarizeBy: none
+		sourceColumn: Shipping Mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Payment Type'
+		dataType: string
+		lineageTag: 88888888-8888-4888-8888-000000000109
+		summarizeBy: none
+		sourceColumn: Payment Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Status'
+		dataType: string
+		lineageTag: 88888888-8888-4888-8888-000000000110
+		summarizeBy: none
+		sourceColumn: Order Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Delivery Status'
+		dataType: string
+		lineageTag: 88888888-8888-4888-8888-000000000111
+		summarizeBy: none
+		sourceColumn: Delivery Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Late Delivery Flag'
+		dataType: int64
+		formatString: 0
+		lineageTag: 88888888-8888-4888-8888-000000000112
+		summarizeBy: sum
+		sourceColumn: Late Delivery Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Actual Shipping Days'
+		dataType: int64
+		formatString: 0
+		lineageTag: 88888888-8888-4888-8888-000000000113
+		summarizeBy: sum
+		sourceColumn: Actual Shipping Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Scheduled Shipping Days'
+		dataType: int64
+		formatString: 0
+		lineageTag: 88888888-8888-4888-8888-000000000114
+		summarizeBy: sum
+		sourceColumn: Scheduled Shipping Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 88888888-8888-4888-8888-000000000115
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Price'
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 88888888-8888-4888-8888-000000000116
+		summarizeBy: sum
+		sourceColumn: Unit Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Discount Amount'
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 88888888-8888-4888-8888-000000000117
+		summarizeBy: sum
+		sourceColumn: Discount Amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Discount Rate'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 88888888-8888-4888-8888-000000000118
+		summarizeBy: sum
+		sourceColumn: Discount Rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Gross Sales'
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 88888888-8888-4888-8888-000000000119
+		summarizeBy: sum
+		sourceColumn: Gross Sales
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Net Sales'
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 88888888-8888-4888-8888-000000000120
+		summarizeBy: sum
+		sourceColumn: Net Sales
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Profit'
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 88888888-8888-4888-8888-000000000121
+		summarizeBy: sum
+		sourceColumn: Order Profit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Profit Ratio'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 88888888-8888-4888-8888-000000000122
+		summarizeBy: sum
+		sourceColumn: Profit Ratio
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Shipping Variance Days'
+		dataType: int64
+		formatString: 0
+		lineageTag: 88888888-8888-4888-8888-000000000123
+		summarizeBy: sum
+		sourceColumn: Shipping Variance Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Delay Bucket'
+		dataType: string
+		lineageTag: 88888888-8888-4888-8888-000000000124
+		summarizeBy: none
+		sourceColumn: Delay Bucket
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Suspected Fraud Flag'
+		dataType: int64
+		formatString: 0
+		lineageTag: 88888888-8888-4888-8888-000000000125
+		summarizeBy: sum
+		sourceColumn: Suspected Fraud Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Canceled Flag'
+		dataType: int64
+		formatString: 0
+		lineageTag: 88888888-8888-4888-8888-000000000126
+		summarizeBy: sum
+		sourceColumn: Canceled Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Orders = m
+		mode: import
+		source =
+				let
+				    Source = stg_DataCo_Raw,
+				    SelectedCols = Table.SelectColumns(Source, {
+				        "Order Item Id", "Order Id", "OrderDate", "ShippingDate", "Customer Id", "Product Card Id",
+				        "LocationKey", "Shipping Mode", "Type", "Order Status", "Delivery Status", "Late_delivery_risk",
+				        "Days for shipping (real)", "Days for shipment (scheduled)", "Order Item Quantity",
+				        "Order Item Product Price", "Order Item Discount", "Order Item Discount Rate",
+				        "Sales", "Order Item Total", "Order Profit Per Order", "Order Item Profit Ratio"
+				    }),
+				    RenamedCols = Table.RenameColumns(SelectedCols, {
+				        {"Type", "Payment Type"},
+				        {"Late_delivery_risk", "Late Delivery Flag"},
+				        {"Days for shipping (real)", "Actual Shipping Days"},
+				        {"Days for shipment (scheduled)", "Scheduled Shipping Days"},
+				        {"Order Item Quantity", "Quantity"},
+				        {"Order Item Product Price", "Unit Price"},
+				        {"Order Item Discount", "Discount Amount"},
+				        {"Order Item Discount Rate", "Discount Rate"},
+				        {"Sales", "Gross Sales"},
+				        {"Order Item Total", "Net Sales"},
+				        {"Order Profit Per Order", "Order Profit"},
+				        {"Order Item Profit Ratio", "Profit Ratio"}
+				    }),
+				    AddedVariance = Table.AddColumn(RenamedCols, "Shipping Variance Days", each [Actual Shipping Days] - [Scheduled Shipping Days], Int64.Type),
+				    AddedBucket = Table.AddColumn(AddedVariance, "Delay Bucket", each if [Order Status] = "CANCELED" or [Order Status] = "SUSPECTED_FRAUD" then "Exception" else if [Shipping Variance Days] < 0 then "Early" else if [Shipping Variance Days] = 0 then "On Time" else if [Shipping Variance Days] <= 2 then "1-2 Days Late" else "3+ Days Late", type text),
+				    AddedFraud = Table.AddColumn(AddedBucket, "Suspected Fraud Flag", each if [Order Status] = "SUSPECTED_FRAUD" then 1 else 0, Int64.Type),
+				    AddedCanceled = Table.AddColumn(AddedFraud, "Canceled Flag", each if [Order Status] = "CANCELED" then 1 else 0, Int64.Type)
+				in
+				    AddedCanceled
+

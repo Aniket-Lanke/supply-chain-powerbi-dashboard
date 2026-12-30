@@ -1,0 +1,10 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "exec_overview",
+    "logistics_shipping",
+    "products_profitability",
+    "risk_customers"
+  ],
+  "activePageName": "risk_customers"
+}

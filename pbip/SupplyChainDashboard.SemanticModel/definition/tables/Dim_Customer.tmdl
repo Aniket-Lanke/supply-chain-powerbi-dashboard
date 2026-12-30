@@ -1,0 +1,52 @@
+table Dim_Customer
+	lineageTag: 55555555-5555-4555-8555-000000000001
+
+	column 'Customer Id'
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 55555555-5555-4555-8555-000000000101
+		sourceColumn: Customer Id
+
+	column 'Customer Name'
+		dataType: string
+		lineageTag: 55555555-5555-4555-8555-000000000102
+		sourceColumn: Customer Name
+
+	column 'Customer Segment'
+		dataType: string
+		lineageTag: 55555555-5555-4555-8555-000000000103
+		sourceColumn: Customer Segment
+
+	column 'Customer City'
+		dataType: string
+		lineageTag: 55555555-5555-4555-8555-000000000104
+		sourceColumn: Customer City
+
+	column 'Customer State'
+		dataType: string
+		lineageTag: 55555555-5555-4555-8555-000000000105
+		sourceColumn: Customer State
+
+	column 'Customer Country'
+		dataType: string
+		lineageTag: 55555555-5555-4555-8555-000000000106
+		sourceColumn: Customer Country
+
+	column 'Customer Zipcode'
+		dataType: string
+		lineageTag: 55555555-5555-4555-8555-000000000107
+		sourceColumn: Customer Zipcode
+
+	partition Dim_Customer = m
+		mode: import
+		source =
+				let
+				    Source = stg_DataCo_Raw,
+				    SelectedCols = Table.SelectColumns(Source, {"Customer Id", "Customer Fname", "Customer Lname", "Customer Segment", "Customer City", "Customer State", "Customer Country", "Customer Zipcode"}),
+				    RemovedDupes = Table.Distinct(SelectedCols, {"Customer Id"}),
+				    AddedFullName = Table.AddColumn(RemovedDupes, "Customer Name", each Text.Combine({if [Customer Fname] = null then "" else Text.Trim([Customer Fname]), if [Customer Lname] = null then "" else Text.Trim([Customer Lname])}, " "), type text),
+				    RemovedSplit = Table.RemoveColumns(AddedFullName, {"Customer Fname", "Customer Lname"})
+				in
+				    RemovedSplit
+

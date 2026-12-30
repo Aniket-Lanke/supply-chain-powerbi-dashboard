@@ -1,0 +1,206 @@
+// =========================================================================
+// SUPPLY CHAIN & OPERATIONS ANALYTICS — COMPLETE DAX MEASURES LIBRARY
+// Table: _Measures (dedicated empty measure table)
+// Model: DataCo SMART Supply Chain Star Schema
+// =========================================================================
+
+// -------------------------------------------------------------------------
+// 1. SALES & PROFITABILITY
+// -------------------------------------------------------------------------
+[Total Gross Sales] =
+SUM ( Fact_Orders[Gross Sales] )
+
+[Total Net Sales] =
+SUM ( Fact_Orders[Net Sales] )
+
+[Total Profit] =
+SUM ( Fact_Orders[Order Profit] )
+
+[Profit Margin %] =
+DIVIDE ( [Total Profit], [Total Net Sales], 0 )
+
+[Total Discount Amount] =
+SUM ( Fact_Orders[Discount Amount] )
+
+[Avg Discount Rate %] =
+AVERAGE ( Fact_Orders[Discount Rate] )
+
+[Loss-Making Items] =
+CALCULATE (
+    COUNTROWS ( Fact_Orders ),
+    Fact_Orders[Order Profit] < 0
+)
+
+[Loss-Making Share %] =
+DIVIDE ( [Loss-Making Items], COUNTROWS ( Fact_Orders ), 0 )
+
+// -------------------------------------------------------------------------
+// 2. ORDERS & VOLUME
+// -------------------------------------------------------------------------
+[Total Order Items] =
+COUNTROWS ( Fact_Orders )
+
+[Total Orders] =
+DISTINCTCOUNT ( Fact_Orders[Order Id] )
+
+[Total Units Sold] =
+SUM ( Fact_Orders[Quantity] )
+
+[Avg Order Value (AOV)] =
+DIVIDE ( [Total Net Sales], [Total Orders], 0 )
+
+[Unique Customers] =
+DISTINCTCOUNT ( Fact_Orders[Customer Id] )
+
+[Sales per Customer] =
+DIVIDE ( [Total Net Sales], [Unique Customers], 0 )
+
+[Avg Items per Order] =
+DIVIDE ( [Total Order Items], [Total Orders], 0 )
+
+// -------------------------------------------------------------------------
+// 3. DELIVERY & LOGISTICS SLA
+// -------------------------------------------------------------------------
+[Late Order Items] =
+CALCULATE (
+    COUNTROWS ( Fact_Orders ),
+    Fact_Orders[Late Delivery Flag] = 1
+)
+
+[On-Time Order Items] =
+CALCULATE (
+    COUNTROWS ( Fact_Orders ),
+    Fact_Orders[Late Delivery Flag] = 0,
+    Fact_Orders[Canceled Flag] = 0
+)
+
+[Late Delivery Rate %] =
+DIVIDE ( [Late Order Items], [Total Order Items], 0 )
+
+[On-Time Delivery Rate %] =
+DIVIDE (
+    CALCULATE (
+        COUNTROWS ( Fact_Orders ),
+        Fact_Orders[Delivery Status] IN { "Shipping on time", "Advance shipping" }
+    ),
+    CALCULATE (
+        COUNTROWS ( Fact_Orders ),
+        Fact_Orders[Delivery Status] <> "Shipping canceled"
+    ),
+    0
+)
+
+[Advance Shipping Rate %] =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( Fact_Orders ), Fact_Orders[Delivery Status] = "Advance shipping" ),
+    [Total Order Items],
+    0
+)
+
+[Avg Actual Shipping Days] =
+AVERAGE ( Fact_Orders[Actual Shipping Days] )
+
+[Avg Scheduled Shipping Days] =
+AVERAGE ( Fact_Orders[Scheduled Shipping Days] )
+
+[Avg Shipping Variance Days] =
+AVERAGE ( Fact_Orders[Shipping Variance Days] )
+
+[Shipping SLA Compliance %] =
+DIVIDE (
+    CALCULATE (
+        COUNTROWS ( Fact_Orders ),
+        Fact_Orders[Actual Shipping Days] <= Fact_Orders[Scheduled Shipping Days],
+        Fact_Orders[Canceled Flag] = 0
+    ),
+    CALCULATE ( COUNTROWS ( Fact_Orders ), Fact_Orders[Canceled Flag] = 0 ),
+    0
+)
+
+// -------------------------------------------------------------------------
+// 4. RISK & EXCEPTIONS
+// -------------------------------------------------------------------------
+[Canceled Orders] =
+CALCULATE (
+    DISTINCTCOUNT ( Fact_Orders[Order Id] ),
+    Fact_Orders[Canceled Flag] = 1
+)
+
+[Cancellation Rate %] =
+DIVIDE ( [Canceled Orders], [Total Orders], 0 )
+
+[Suspected Fraud Orders] =
+CALCULATE (
+    DISTINCTCOUNT ( Fact_Orders[Order Id] ),
+    Fact_Orders[Suspected Fraud Flag] = 1
+)
+
+[Fraud Rate %] =
+DIVIDE ( [Suspected Fraud Orders], [Total Orders], 0 )
+
+[Revenue at Risk (Fraud)] =
+CALCULATE (
+    [Total Net Sales],
+    Fact_Orders[Suspected Fraud Flag] = 1
+)
+
+[Late Revenue Exposure] =
+CALCULATE (
+    [Total Net Sales],
+    Fact_Orders[Late Delivery Flag] = 1
+)
+
+// -------------------------------------------------------------------------
+// 5. TIME INTELLIGENCE
+// -------------------------------------------------------------------------
+[Sales PY] =
+CALCULATE ( [Total Net Sales], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )
+
+[Sales YoY %] =
+DIVIDE ( [Total Net Sales] - [Sales PY], [Sales PY], 0 )
+
+[Profit PY] =
+CALCULATE ( [Total Profit], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )
+
+[Profit YoY %] =
+DIVIDE ( [Total Profit] - [Profit PY], [Profit PY], 0 )
+
+[On-Time Rate PY] =
+CALCULATE ( [On-Time Delivery Rate %], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )
+
+[On-Time Rate YoY bps] =
+( [On-Time Delivery Rate %] - [On-Time Rate PY] ) * 10000
+
+[Sales YTD] =
+TOTALYTD ( [Total Net Sales], Dim_Date[Date] )
+
+[Sales Rolling 3M Avg] =
+AVERAGEX (
+    DATESINPERIOD ( Dim_Date[Date], MAX ( Dim_Date[Date] ), -3, MONTH ),
+    [Total Net Sales]
+)
+
+// -------------------------------------------------------------------------
+// 6. DYNAMIC COLORS & KPI SUBTITLES (Conditional Formatting)
+// -------------------------------------------------------------------------
+[Late Rate Color] =
+VAR _rate = [Late Delivery Rate %]
+RETURN
+    SWITCH (
+        TRUE (),
+        _rate >= 0.55, "#EF4444",
+        _rate >= 0.40, "#F59E0B",
+        "#10B981"
+    )
+
+[Margin Color] =
+VAR _m = [Profit Margin %]
+RETURN
+    IF ( _m >= 0.12, "#10B981", IF ( _m >= 0, "#F59E0B", "#EF4444" ) )
+
+[Selected Filter Subtitle] =
+VAR _market = IF ( ISFILTERED ( Dim_Location[Market] ), CONCATENATEX ( VALUES ( Dim_Location[Market] ), Dim_Location[Market], ", " ), "All Markets" )
+VAR _mode = IF ( ISFILTERED ( Dim_Shipping[Shipping Mode] ), CONCATENATEX ( VALUES ( Dim_Shipping[Shipping Mode] ), Dim_Shipping[Shipping Mode], ", " ), "All Modes" )
+VAR _seg = IF ( ISFILTERED ( Dim_Customer[Customer Segment] ), CONCATENATEX ( VALUES ( Dim_Customer[Customer Segment] ), Dim_Customer[Customer Segment], ", " ), "All Segments" )
+RETURN
+    "Markets: " & _market & "  •  Shipping: " & _mode & "  •  Segment: " & _seg

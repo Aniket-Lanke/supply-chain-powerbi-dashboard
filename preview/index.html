@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Supply Chain &amp; Operations Analytics — Power BI Interactive Prototype</title>
+<style>
+  :root {
+    --bg: #F1F5F9;
+    --surface: #FFFFFF;
+    --navy: #0F2A4A;
+    --blue: #1E64B7;
+    --teal: #0D9488;
+    --sky: #38BDF8;
+    --green: #10B981;
+    --amber: #F59E0B;
+    --red: #EF4444;
+    --text: #0F172A;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --grid: #E8EEF5;
+    --shadow: 0 4px 16px rgba(15,42,74,0.06), 0 1px 3px rgba(15,42,74,0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background: linear-gradient(135deg, #E8EEF5 0%, #F4F7FA 100%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 18px;
+  }
+  .frame {
+    width: 1280px;
+    min-height: 720px;
+    background: linear-gradient(135deg, #F6F9FC 0%, #EDF2F7 100%);
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(15,42,74,0.16);
+    display: flex;
+    overflow: hidden;
+    position: relative;
+  }
+  /* Left Navigation Rail */
+  .sidebar {
+    width: 68px;
+    background: linear-gradient(180deg, #0F2A4A 0%, #153A63 100%);
+    border-right: 2px solid rgba(13,148,136,0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 0;
+    flex-shrink: 0;
+  }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #1E64B7, #0D9488);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 58px;
+    box-shadow: 0 4px 12px rgba(13,148,136,0.35);
+  }
+  .nav-btn {
+    width: 44px; height: 42px; border-radius: 10px; border: none;
+    background: transparent; color: rgba(203,213,225,0.75);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px; cursor: pointer; position: relative;
+    transition: all 0.18s ease;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.10); color: #fff; }
+  .nav-btn.active {
+    background: rgba(56,189,248,0.22); color: #fff;
+  }
+  .nav-btn.active::before {
+    content: ""; position: absolute; left: -12px; top: 9px;
+    width: 4px; height: 24px; border-radius: 2px; background: var(--sky);
+  }
+  .nav-btn .tip {
+    position: absolute; left: 56px; white-space: nowrap;
+    background: var(--navy); color: #fff; font-size: 11px; font-weight: 600;
+    padding: 5px 10px; border-radius: 6px; opacity: 0; pointer-events: none;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.2); transition: opacity 0.15s; z-index: 50;
+  }
+  .nav-btn:hover .tip { opacity: 1; }
+  .side-bottom { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 14px; text-align: center; }
+  .badge-pbi { font-size: 9px; color: #94A3B8; font-weight: 700; letter-spacing: 0.6px; }
+
+  /* Main Content */
+  .main { flex: 1; padding: 14px 16px 16px 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+  /* Header Card */
+  .header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--blue);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    height: 66px;
+    padding: 0 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .title-block h1 { font-size: 18px; color: var(--navy); font-weight: 700; letter-spacing: -0.2px; }
+  .title-block p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .slicers { display: flex; align-items: center; gap: 10px; }
+  .slicer { display: flex; flex-direction: column; gap: 2px; }
+  .slicer label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+  .slicer select {
+    height: 28px; min-width: 118px; border: 1px solid #CBD5E1; border-radius: 6px;
+    background: #fff; color: var(--text); font-size: 11px; font-weight: 500;
+    padding: 0 8px; outline: none; cursor: pointer;
+  }
+  .slicer select:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(30,100,183,0.15); }
+  .reset-btn {
+    height: 28px; margin-top: 13px; padding: 0 10px;
+    background: #EFF6FF; color: var(--blue); border: 1px solid #BFDBFE;
+    border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .reset-btn:hover { background: #DBEAFE; }
+
+  /* Card Surface */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 13px 15px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card-title { font-size: 12px; font-weight: 700; color: var(--navy); display: flex; justify-content: space-between; align-items: center; }
+  .card-sub { font-size: 10px; color: var(--muted); margin-top: 2px; margin-bottom: 8px; }
+  .pill { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: #EFF6FF; color: var(--blue); }
+  .pill.teal { background: #CCFBF1; color: #0F766E; }
+  .pill.red { background: #FEE2E2; color: #B91C1C; }
+  .pill.amber { background: #FEF3C7; color: #B45309; }
+  .pill.green { background: #D1FAE5; color: #047857; }
+
+  /* KPI Row */
+  .kpi-row-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .kpi-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .kpi { padding: 13px 14px 11px 14px; border-top: 4px solid var(--blue); }
+  .kpi.teal { border-top-color: var(--teal); }
+  .kpi.navy { border-top-color: var(--navy); }
+  .kpi.green { border-top-color: var(--green); }
+  .kpi.amber { border-top-color: var(--amber); }
+  .kpi.red { border-top-color: var(--red); }
+  .kpi-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.45px; color: var(--muted); }
+  .kpi-val { font-size: 24px; font-weight: 700; color: var(--navy); margin-top: 5px; letter-spacing: -0.4px; }
+  .kpi-delta { font-size: 10.5px; margin-top: 5px; display: flex; align-items: center; gap: 5px; color: var(--muted); }
+  .up { color: #059669; font-weight: 700; }
+  .down { color: #DC2626; font-weight: 700; }
+
+  /* Grids */
+  .grid-row-2 { display: grid; grid-template-columns: 1.66fr 1fr; gap: 14px; }
+  .grid-row-3 { display: grid; grid-template-columns: 1.38fr 1.23fr 1fr; gap: 14px; }
+  .grid-2-log { display: grid; grid-template-columns: 1.26fr 1fr; gap: 14px; }
+  .grid-2-eq { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; }
+  .grid-2-risk { display: grid; grid-template-columns: 0.78fr 1fr; gap: 14px; }
+
+  .page { display: none; flex-direction: column; gap: 14px; }
+  .page.active { display: flex; }
+
+  /* Horizontal Bars */
+  .hbar-list { display: flex; flex-direction: column; gap: 11px; margin-top: 8px; }
+  .hbar-item .hbar-top { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; }
+  .hbar-item .hbar-name { font-weight: 600; color: var(--text); }
+  .hbar-item .hbar-num { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .hbar-track { height: 10px; background: #EDF2F7; border-radius: 6px; overflow: hidden; display: flex; }
+  .hbar-fill { height: 100%; border-radius: 6px; transition: width 0.35s ease; }
+
+  /* Data Table */
+  table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 4px; }
+  thead th {
+    text-align: left; padding: 7px 10px; background: #F1F5F9; color: var(--navy);
+    font-weight: 700; border-bottom: 1px solid #CBD5E1; font-size: 10px; text-transform: uppercase; letter-spacing: 0.3px;
+  }
+  tbody td { padding: 6.5px 10px; border-bottom: 1px solid #E8EEF5; color: #1E293B; }
+  tbody tr:nth-child(even) { background: #F8FAFC; }
+  tbody tr:hover { background: #EFF6FF; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; }
+
+  /* Matrix heatmap */
+  .matrix td.heat { text-align: center; font-weight: 700; border-radius: 4px; font-size: 10.5px; }
+
+  /* Footer note */
+  .foot-note {
+    font-size: 10px; color: #64748B; text-align: right; padding-right: 4px; margin-top: -6px;
+  }
+  .foot-note b { color: var(--navy); }
+  svg { display: block; width: 100%; overflow: visible; }
+  .legend-inline { display: flex; gap: 12px; font-size: 10px; color: var(--muted); align-items: center; }
+  .legend-inline span { display: inline-flex; align-items: center; gap: 4px; }
+  .legend-inline i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; }
+  .donut-wrap { display: flex; align-items: center; gap: 16px; height: 185px; }
+  .donut-legend { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .dl-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+  .dl-left { display: flex; align-items: center; gap: 7px; color: #334155; font-weight: 600; }
+  .dl-dot { width: 10px; height: 10px; border-radius: 3px; }
+  .dl-right { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--navy); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <!-- LEFT NAVIGATION RAIL -->
+  <nav class="sidebar">
+    <div class="logo" title="Supply Chain Control Tower">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+        <line x1="6" y1="19" x2="6" y2="12"/><line x1="12" y1="19" x2="12" y2="5"/><line x1="18" y1="19" x2="18" y2="9"/>
+      </svg>
+    </div>
+    <button class="nav-btn active" data-page="p1">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+        <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+      </svg>
+      <span class="tip">1. Executive Overview</span>
+    </button>
+    <button class="nav-btn" data-page="p2">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="1" y="5" width="14" height="11" rx="1.5"/><path d="M15 9h4l3 4v3h-7z"/>
+        <circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>
+      </svg>
+      <span class="tip">2. Logistics &amp; Shipping</span>
+    </button>
+    <button class="nav-btn" data-page="p3">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="5" y1="19" x2="5" y2="11"/><line x1="12" y1="19" x2="12" y2="5"/><line x1="19" y1="19" x2="19" y2="8"/><line x1="3" y1="19" x2="21" y2="19"/>
+      </svg>
+      <span class="tip">3. Products &amp; Profitability</span>
+    </button>
+    <button class="nav-btn" data-page="p4">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/>
+      </svg>
+      <span class="tip">4. Risk &amp; Customers</span>
+    </button>
+    <div class="side-bottom">
+      <div class="badge-pbi">PBI<br/>PRO</div>
+    </div>
+  </nav>
+
+  <!-- MAIN AREA -->
+  <div class="main">
+    <!-- HEADER BAR WITH SLICERS -->
+    <header class="header">
+      <div class="title-block">
+        <h1 id="pageTitle">Supply Chain Control Tower — Executive Overview</h1>
+        <p id="pageSub">DataCo Global SMART Supply Chain • 180,519 order items • Interactive Layout Prototype</p>
+      </div>
+      <div class="slicers">
+        <div class="slicer">
+          <label for="fYear">Year</label>
+          <select id="fYear">
+            <option value="ALL">All Years</option>
+            <option value="2015">2015</option>
+            <option value="2016">2016</option>
+            <option value="2017">2017</option>
+          </select>
+        </div>
+        <div class="slicer">
+          <label for="fMarket">Market</label>
+          <select id="fMarket">
+            <option value="ALL">All Markets</option>
+            <option value="Europe">Europe</option>
+            <option value="LATAM">LATAM</option>
+            <option value="Pacific Asia">Pacific Asia</option>
+            <option value="USCA">USCA</option>
+            <option value="Africa">Africa</option>
+          </select>
+        </div>
+        <div class="slicer">
+          <label for="fMode">Shipping Mode</label>
+          <select id="fMode">
+            <option value="ALL">All Modes</option>
+            <option value="Standard Class">Standard Class</option>
+            <option value="Second Class">Second Class</option>
+            <option value="First Class">First Class</option>
+            <option value="Same Day">Same Day</option>
+          </select>
+        </div>
+        <div class="slicer">
+          <label for="fSeg">Segment</label>
+          <select id="fSeg">
+            <option value="ALL">All Segments</option>
+            <option value="Consumer">Consumer</option>
+            <option value="Corporate">Corporate</option>
+            <option value="Home Office">Home Office</option>
+          </select>
+        </div>
+        <button class="reset-btn" id="resetBtn">Reset</button>
+      </div>
+    </header>
+
+    <!-- PAGE 1: EXECUTIVE OVERVIEW -->
+    <section class="page active" id="p1">
+      <div class="kpi-row-5" id="p1Kpis"></div>
+      <div class="grid-row-2">
+        <div class="card" style="height:252px;">
+          <div class="card-title">
+            <span>Monthly Net Sales, Profit &amp; On-Time SLA Trend</span>
+            <div class="legend-inline">
+              <span><i style="background:#1E64B7"></i>Net Sales</span>
+              <span><i style="background:#0D9488"></i>Profit</span>
+              <span><i style="background:#F59E0B;border-radius:50%"></i>On-Time %</span>
+            </div>
+          </div>
+          <div class="card-sub">Line &amp; Clustered Column Combo Visual • Filtered dynamically by header slicers</div>
+          <div id="trendChart"></div>
+        </div>
+        <div class="card" style="height:252px;">
+          <div class="card-title">
+            <span>Delivery Status Mix</span>
+            <span class="pill teal" id="p1DonutBadge">SLA View</span>
+          </div>
+          <div class="card-sub">Share of order items by fulfillment outcome</div>
+          <div id="deliveryDonut"></div>
+        </div>
+      </div>
+      <div class="grid-row-3">
+        <div class="card" style="height:228px;">
+          <div class="card-title"><span>Shipping Mode Performance</span><span class="pill red">Late % Highlight</span></div>
+          <div class="card-sub">Order share &amp; late delivery rate by tier</div>
+          <div id="modeBars"></div>
+        </div>
+        <div class="card" style="height:228px;">
+          <div class="card-title"><span>Net Sales by Market</span><span class="pill">USD ($M)</span></div>
+          <div class="card-sub">Regional revenue contribution &amp; SLA health</div>
+          <div id="marketBars"></div>
+        </div>
+        <div class="card" style="height:228px;">
+          <div class="card-title"><span>Order Status Breakdown</span><span class="pill navy" style="background:#E2E8F0;color:#0F2A4A">Distinct</span></div>
+          <div class="card-sub">Fulfillment lifecycle &amp; risk states</div>
+          <div id="statusBars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: LOGISTICS & SHIPPING -->
+    <section class="page" id="p2">
+      <div class="kpi-row-4" id="p2Kpis"></div>
+      <div class="grid-2-log">
+        <div class="card" style="height:256px;">
+          <div class="card-title"><span>Global Late Delivery Risk by Market Hub</span><span class="pill red">Bubble = Late Rate</span></div>
+          <div class="card-sub">Azure Map / Filled Map Visual slot using Dim_Location[Latitude] &amp; [Longitude]</div>
+          <div id="geoMap"></div>
+        </div>
+        <div class="card" style="height:256px;">
+          <div class="card-title">
+            <span>Scheduled vs. Actual Shipping Days</span>
+            <div class="legend-inline">
+              <span><i style="background:#0F2A4A"></i>Scheduled</span>
+              <span><i style="background:#0D9488"></i>Actual</span>
+            </div>
+          </div>
+          <div class="card-sub">Average days variance highlighting First Class &amp; Second Class bottlenecks</div>
+          <div id="slaCompare"></div>
+        </div>
+      </div>
+      <div class="grid-2-eq">
+        <div class="card" style="height:224px;">
+          <div class="card-title"><span>Late Delivery % Matrix (Market × Shipping Mode)</span><span class="pill amber">Conditional Heat</span></div>
+          <div class="card-sub">Power BI Matrix with background-color rules: &lt;45% Green, 45–60% Amber, &gt;60% Red</div>
+          <div id="lateMatrix"></div>
+        </div>
+        <div class="card" style="height:224px;">
+          <div class="card-title"><span>Shipping Delay Distribution (Variance Buckets)</span><span class="pill">Actual − Sched</span></div>
+          <div class="card-sub">Order items segmented by days early vs. days late</div>
+          <div id="delayHist"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: PRODUCTS & PROFITABILITY -->
+    <section class="page" id="p3">
+      <div class="kpi-row-4" id="p3Kpis"></div>
+      <div class="grid-2-eq">
+        <div class="card" style="height:252px;">
+          <div class="card-title"><span>Category Margin Quadrant (Sales vs. Profit %)</span><span class="pill teal">Bubble = Orders</span></div>
+          <div class="card-sub">Scatter chart identifying high-volume stars vs. low-margin discount leaks</div>
+          <div id="scatterChart"></div>
+        </div>
+        <div class="card" style="height:252px;">
+          <div class="card-title"><span>Top Categories by Net Profit</span><span class="pill">USD ($K)</span></div>
+          <div class="card-sub">Ranked contribution across core supply chain departments</div>
+          <div id="topCatBars"></div>
+        </div>
+      </div>
+      <div class="card" style="height:228px;">
+        <div class="card-title"><span>Product &amp; Category Performance Scorecard</span><span class="pill">Conditional Formatting Rules</span></div>
+        <div class="card-sub">Power BI Table visual with inline Profit Margin badges &amp; Late Delivery indicators</div>
+        <table id="prodTable"></table>
+      </div>
+    </section>
+
+    <!-- PAGE 4: RISK, ORDERS & CUSTOMERS -->
+    <section class="page" id="p4">
+      <div class="kpi-row-4" id="p4Kpis"></div>
+      <div class="grid-2-risk">
+        <div class="card" style="height:248px;">
+          <div class="card-title"><span>Revenue by Customer Segment</span><span class="pill">B2C vs B2B</span></div>
+          <div class="card-sub">Consumer, Corporate &amp; Home Office contribution</div>
+          <div id="segDonut"></div>
+        </div>
+        <div class="card" style="height:248px;">
+          <div class="card-title">
+            <span>Fraud &amp; Cancellation Rate by Payment Type</span>
+            <div class="legend-inline">
+              <span><i style="background:#EF4444"></i>Fraud %</span>
+              <span><i style="background:#F59E0B"></i>Cancel %</span>
+            </div>
+          </div>
+          <div class="card-sub">TRANSFER payments drive the highest suspected fraud flags in DataCo</div>
+          <div id="riskPayment"></div>
+        </div>
+      </div>
+      <div class="card" style="height:232px;">
+        <div class="card-title"><span>Exception Drill-Through Queue (High-Risk &amp; Severely Delayed Orders)</span><span class="pill red">Action Required</span></div>
+        <div class="card-sub">Sample prioritized orders flagged for operations follow-up (actual Power BI table connects to Fact_Orders)</div>
+        <table id="riskTable"></table>
+      </div>
+    </section>
+
+    <div class="foot-note"><b>Note:</b> Prototype figures reflect modeled benchmarks for the <b>DataCo SMART Supply Chain</b> Kaggle dataset (180,519 rows). Open <b>pbip/SupplyChainDashboard.pbip</b> in Power BI Desktop for live DAX calculations.</div>
+  </div>
+</div>
+
+<script>
+const PAGE_META = {
+  p1: ["Supply Chain Control Tower — Executive Overview", "DataCo Global SMART Supply Chain • 180,519 order items • Interactive Layout Prototype"],
+  p2: ["Logistics & Shipping Performance", "SLA compliance, scheduled vs. actual transit variance & regional bottlenecks"],
+  p3: ["Products, Categories & Profitability", "Gross margin drivers, discount erosion & SKU contribution scorecard"],
+  p4: ["Risk, Exceptions & Customer Intelligence", "Fraud monitoring, cancellation drivers & customer segment behavior"]
+};
+
+const YEAR_MULT = { ALL: 1, "2015": 0.32, "2016": 0.34, "2017": 0.34 };
+const MKT_DATA = {
+  Europe:       { share: 0.295, late: 0.556, profit: 0.118, x: 54, y: 26 },
+  LATAM:        { share: 0.278, late: 0.542, profit: 0.115, x: 29, y: 66 },
+  "Pacific Asia": { share: 0.226, late: 0.561, profit: 0.112, x: 80, y: 52 },
+  USCA:         { share: 0.141, late: 0.531, profit: 0.121, x: 22, y: 34 },
+  Africa:       { share: 0.060, late: 0.528, profit: 0.109, x: 54, y: 62 }
+};
+const MODE_DATA = {
+  "Standard Class": { share: 0.597, sched: 4.0, actual: 3.99, late: 0.381, color: "#1E64B7" },
+  "Second Class":   { share: 0.195, sched: 2.0, actual: 3.99, late: 0.766, color: "#F59E0B" },
+  "First Class":    { share: 0.154, sched: 1.0, actual: 2.00, late: 0.953, color: "#EF4444" },
+  "Same Day":       { share: 0.054, sched: 0.0, actual: 0.48, late: 0.457, color: "#0D9488" }
+};
+const SEG_DATA = {
+  Consumer:      { share: 0.518, color: "#1E64B7" },
+  Corporate:     { share: 0.303, color: "#0D9488" },
+  "Home Office": { share: 0.179, color: "#0F2A4A" }
+};
+
+function fmtMoney(v, dec=2) {
+  if (Math.abs(v) >= 1e6) return "$" + (v/1e6).toFixed(dec) + "M";
+  if (Math.abs(v) >= 1e3) return "$" + (v/1e3).toFixed(1) + "K";
+  return "$" + v.toFixed(0);
+}
+function fmtNum(v) { return Math.round(v).toLocaleString("en-US"); }
+function fmtPct(v) { return (v * 100).toFixed(1) + "%"; }
+
+function getFilterState() {
+  const yr = fYear.value, mkt = fMarket.value, mode = fMode.value, seg = fSeg.value;
+  const yf = YEAR_MULT[yr];
+  const mf = mkt === "ALL" ? 1 : MKT_DATA[mkt].share;
+  const df = mode === "ALL" ? 1 : MODE_DATA[mode].share;
+  const sf = seg === "ALL" ? 1 : SEG_DATA[seg].share;
+  const scale = yf * mf * df * sf;
+  const baseLate = (mkt === "ALL" ? 0.548 : MKT_DATA[mkt].late) *
+                   (mode === "ALL" ? 1 : MODE_DATA[mode].late / 0.548);
+  const lateRate = Math.min(0.96, Math.max(0.28, baseLate));
+  const margin = mkt === "ALL" ? 0.115 : MKT_DATA[mkt].profit;
+  const actualDays = mode === "ALL" ? 3.50 : MODE_DATA[mode].actual;
+  const schedDays  = mode === "ALL" ? 2.93 : MODE_DATA[mode].sched;
+  return { yr, mkt, mode, seg, scale, lateRate, margin, actualDays, schedDays };
+}
+
+function renderKPIs(elId, items) {
+  document.getElementById(elId).innerHTML = items.map(k => `
+    <div class="card kpi ${k.cls||''}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-val">${k.val}</div>
+      <div class="kpi-delta">${k.delta}</div>
+    </div>`).join("");
+}
+
+function renderDonut(elId, slices, centerTop, centerSub) {
+  const total = slices.reduce((a,b)=>a+b.val,0) || 1;
+  let cum = 0; const r = 56, cx = 74, cy = 74, circ = 2 * Math.PI * r;
+  const circles = slices.map(s => {
+    const pct = s.val / total;
+    const dash = pct * circ;
+    const off = -cum * circ;
+    cum += pct;
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="20"
+            stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${off}" transform="rotate(-90 ${cx} ${cy})"/>`;
+  }).join("");
+  const leg = slices.map(s => `
+    <div class="dl-row">
+      <div class="dl-left"><span class="dl-dot" style="background:${s.color}"></span>${s.label}</div>
+      <div class="dl-right">${fmtPct(s.val/total)}</div>
+    </div>`).join("");
+  document.getElementById(elId).innerHTML = `
+    <div class="donut-wrap">
+      <svg viewBox="0 0 148 148" style="width:155px;height:155px;flex-shrink:0;">
+        ${circles}
+        <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="17" font-weight="700" fill="#0F2A4A">${centerTop}</text>
+        <text x="${cx}" y="${cy+13}" text-anchor="middle" font-size="9.5" fill="#64748B">${centerSub}</text>
+      </svg>
+      <div class="donut-legend">${leg}</div>
+    </div>`;
+}
+
+function renderAll() {
+  const s = getFilterState();
+  const netSales = 33054402 * s.scale;
+  const profit = netSales * s.margin;
+  const orders = 65752 * s.scale;
+  const items = 180519 * s.scale;
+  const onTime = Math.max(0.03, 1 - s.lateRate - 0.043);
+  const lateItems = items * s.lateRate;
+
+  // PAGE 1 KPIs
+  renderKPIs("p1Kpis", [
+    { label:"Total Net Sales", val:fmtMoney(netSales), delta:`<span class="up">▲ +6.4%</span> vs Prior Year`, cls:"" },
+    { label:"Total Profit", val:fmtMoney(profit), delta:`Margin: <b>${fmtPct(s.margin)}</b>`, cls:"teal" },
+    { label:"Total Orders", val:fmtNum(orders), delta:`${fmtNum(items)} line items`, cls:"navy" },
+    { label:"On-Time Delivery %", val:fmtPct(onTime), delta:`Target SLA: <b>90.0%</b>`, cls:"green" },
+    { label:"Late Delivery Rate", val:fmtPct(s.lateRate), delta:`<span class="down">${fmtNum(lateItems)}</span> late items`, cls:"red" }
+  ]);
+
+  // Trend SVG (12 months)
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const mMult = [0.92,0.84,0.97,0.94,1.01,0.98,1.04,1.07,1.03,1.10,1.09,1.05];
+  const maxBar = Math.max(...mMult) * (netSales/12) * 1.15;
+  const W=690, H=178, padL=40, padR=36, padT=14, padB=24, plotW=W-padL-padR, plotH=H-padT-padB;
+  const step = plotW / 12;
+  let bars="", pts="", grid="";
+  for (let g=0; g<=4; g++) {
+    const gy = padT + (plotH * g / 4);
+    grid += `<line x1="${padL}" y1="${gy}" x2="${W-padR}" y2="${gy}" stroke="#E8EEF5" stroke-dasharray="3 3"/>`;
+    grid += `<text x="${padL-6}" y="${gy+3}" font-size="9" text-anchor="end" fill="#64748B">${fmtMoney(maxBar*(1-g/4),1)}</text>`;
+  }
+  months.forEach((m, i) => {
+    const sv = (netSales/12)*mMult[i];
+    const pv = sv*s.margin*2.6; // scaled visibly alongside sales
+    const bh = (sv/maxBar)*plotH;
+    const ph = (pv/maxBar)*plotH;
+    const bx = padL + i*step + 8;
+    bars += `<rect x="${bx}" y="${padT+plotH-bh}" width="16" height="${bh}" rx="3" fill="#1E64B7" opacity="0.9"/>`;
+    bars += `<rect x="${bx+18}" y="${padT+plotH-ph}" width="11" height="${ph}" rx="3" fill="#0D9488"/>`;
+    bars += `<text x="${bx+14}" y="${H-6}" font-size="9.5" text-anchor="middle" fill="#475569">${m}</text>`;
+    const ot = Math.min(0.95, Math.max(0.05, onTime + Math.sin(i*0.9)*0.035));
+    const ly = padT + plotH * (1 - ot);
+    pts += `${bx+14},${ly} `;
+  });
+  const lineDots = pts.trim().split(" ").map(p => {
+    const [cx,cy] = p.split(","); return `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#fff" stroke="#F59E0B" stroke-width="2"/>`;
+  }).join("");
+  document.getElementById("trendChart").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" style="height:178px;">
+      ${grid}${bars}
+      <polyline points="${pts}" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linejoin="round"/>
+      ${lineDots}
+      <text x="${W-4}" y="${padT+4}" font-size="8.5" text-anchor="end" fill="#B45309">100%</text>
+      <text x="${W-4}" y="${padT+plotH}" font-size="8.5" text-anchor="end" fill="#B45309">0%</text>
+    </svg>`;
+
+  // Delivery Donut
+  const adv = Math.max(0.02, onTime * 0.56);
+  const ont = Math.max(0.01, onTime * 0.44);
+  const canc = 0.043;
+  renderDonut("deliveryDonut", [
+    { label:"Late delivery",    val:s.lateRate, color:"#EF4444" },
+    { label:"Advance shipping", val:adv,        color:"#0D9488" },
+    { label:"Shipping on time", val:ont,        color:"#10B981" },
+    { label:"Canceled",         val:canc,       color:"#94A3B8" }
+  ], fmtPct(s.lateRate), "Late Share");
+
+  // Shipping Mode Bars
+  document.getElementById("modeBars").innerHTML = `<div class="hbar-list">` +
+    Object.entries(MODE_DATA).map(([name, d]) => `
+      <div class="hbar-item">
+        <div class="hbar-top">
+          <span class="hbar-name">${name}</span>
+          <span class="hbar-num">${fmtPct(d.share)} vol • <b style="color:${d.late>0.6?'#DC2626':d.late>0.44?'#D97706':'#059669'}">${fmtPct(d.late)} late</b></span>
+        </div>
+        <div class="hbar-track"><div class="hbar-fill" style="width:${d.late*100}%;background:${d.late>0.6?'#EF4444':d.late>0.44?'#F59E0B':'#10B981'}"></div></div>
+      </div>`).join("") + `</div>`;
+
+  // Market Bars
+  document.getElementById("marketBars").innerHTML = `<div class="hbar-list">` +
+    Object.entries(MKT_DATA).map(([name, d]) => `
+      <div class="hbar-item">
+        <div class="hbar-top">
+          <span class="hbar-name">${name}</span>
+          <span class="hbar-num"><b>${fmtMoney(33054402*d.share*YEAR_MULT[s.yr],1)}</b></span>
+        </div>
+        <div class="hbar-track"><div class="hbar-fill" style="width:${(d.share/0.31)*100}%;background:${name===s.mkt?'#0D9488':'#1E64B7'}"></div></div>
+      </div>`).join("") + `</div>`;
+
+  // Order Status Bars
+  const statuses = [
+    ["COMPLETE", 0.329, "#10B981"], ["PENDING_PAYMENT", 0.221, "#1E64B7"],
+    ["PROCESSING", 0.121, "#38BDF8"], ["CLOSED", 0.109, "#0F2A4A"],
+    ["CANCELED", 0.020, "#F59E0B"], ["SUSPECTED_FRAUD", 0.023, "#EF4444"]
+  ];
+  document.getElementById("statusBars").innerHTML = `<div class="hbar-list" style="gap:8px">` +
+    statuses.map(([n,p,c]) => `
+      <div class="hbar-item">
+        <div class="hbar-top"><span class="hbar-name" style="font-size:10px">${n}</span><span class="hbar-num">${fmtPct(p)}</span></div>
+        <div class="hbar-track" style="height:8px"><div class="hbar-fill" style="width:${(p/0.35)*100}%;background:${c}"></div></div>
+      </div>`).join("") + `</div>`;
+
+  // PAGE 2: LOGISTICS
+  const variance = s.actualDays - s.schedDays;
+  renderKPIs("p2Kpis", [
+    { label:"Avg Real Shipping Days", val:s.actualDays.toFixed(2) + " d", delta:`Across all shipped items`, cls:"" },
+    { label:"Avg Scheduled Days", val:s.schedDays.toFixed(2) + " d", delta:`SLA commitment target`, cls:"navy" },
+    { label:"Avg Shipping Variance", val:(variance>=0?"+":"") + variance.toFixed(2) + " d", delta:`<span class="down">Over SLA target</span>`, cls:"amber" },
+    { label:"Late Shipments (Items)", val:fmtNum(lateItems), delta:`<b>${fmtPct(s.lateRate)}</b> of total items`, cls:"red" }
+  ]);
+
+  // Stylized World Bubble Map
+  const hubs = Object.entries(MKT_DATA).map(([n,d]) => {
+    const rad = 10 + d.share*42;
+    const col = d.late > 0.555 ? "#EF4444" : d.late > 0.535 ? "#F59E0B" : "#0D9488";
+    return `<g>
+      <circle cx="${d.x*6.1}" cy="${d.y*1.85}" r="${rad+5}" fill="${col}" opacity="0.16"/>
+      <circle cx="${d.x*6.1}" cy="${d.y*1.85}" r="${rad}" fill="${col}" opacity="0.86" stroke="#fff" stroke-width="2"/>
+      <text x="${d.x*6.1}" y="${d.y*1.85+3}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${fmtPct(d.late)}</text>
+      <text x="${d.x*6.1}" y="${d.y*1.85+rad+12}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F2A4A">${n}</text>
+    </g>`;
+  }).join("");
+  document.getElementById("geoMap").innerHTML = `
+    <svg viewBox="0 0 610 182" style="height:182px;background:#F1F6FB;border-radius:8px;">
+      <!-- Subtle abstract continents -->
+      <path d="M55,35 Q125,22 175,55 Q155,82 115,85 Q75,78 55,35Z" fill="#DCE6F2"/>
+      <path d="M135,98 Q185,92 205,135 Q180,170 155,165 Q138,132 135,98Z" fill="#DCE6F2"/>
+      <path d="M275,28 Q375,18 405,65 Q340,78 280,68Z" fill="#DCE6F2"/>
+      <path d="M285,82 Q355,78 368,142 Q325,168 300,132Z" fill="#DCE6F2"/>
+      <path d="M405,40 Q525,35 555,95 Q490,118 420,96Z" fill="#DCE6F2"/>
+      <path d="M495,126 Q550,122 560,152 Q520,162 492,148Z" fill="#DCE6F2"/>
+      <!-- Route arcs -->
+      <path d="M134,63 Q230,22 329,48" fill="none" stroke="#1E64B7" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.45"/>
+      <path d="M329,48 Q420,40 488,96" fill="none" stroke="#0D9488" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.45"/>
+      ${hubs}
+    </svg>`;
+
+  // Scheduled vs Actual Bar Chart
+  document.getElementById("slaCompare").innerHTML = `<div style="display:flex;flex-direction:column;gap:14px;margin-top:10px">` +
+    Object.entries(MODE_DATA).map(([n,d]) => `
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px">
+          <b>${n}</b>
+          <span style="color:#64748B">Sched: ${d.sched.toFixed(1)}d • Actual: ${d.actual.toFixed(2)}d (<b style="color:${d.actual>d.sched?'#DC2626':'#059669'}">${(d.actual-d.sched>=0?'+':'')+(d.actual-d.sched).toFixed(2)}d</b>)</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <div style="height:8px;width:${Math.max(4,d.sched/4.5*100)}%;background:#0F2A4A;border-radius:4px"></div>
+          <div style="height:8px;width:${Math.max(6,d.actual/4.5*100)}%;background:#0D9488;border-radius:4px"></div>
+        </div>
+      </div>`).join("") + `</div>`;
+
+  // Heat Matrix
+  const mRows = ["Europe","LATAM","Pacific Asia","USCA","Africa"];
+  const mCols = ["Same Day","First Class","Second Class","Standard Class"];
+  const cellCol = v => v >= 0.70 ? "#FEE2E2;color:#B91C1C" : v >= 0.45 ? "#FEF3C7;color:#B45309" : "#D1FAE5;color:#047857";
+  document.getElementById("lateMatrix").innerHTML = `<table class="matrix"><thead><tr><th>Market</th>${mCols.map(c=>`<th style="text-align:center">${c.replace(" Class","")}</th>`).join("")}</tr></thead><tbody>` +
+    mRows.map((mk, ri) => `<tr><td><b>${mk}</b></td>${mCols.map((md, ci) => {
+      const val = Math.min(0.98, Math.max(0.32, MODE_DATA[md].late + (MKT_DATA[mk].late - 0.548)));
+      return `<td class="heat" style="background:${cellCol(val)}">${fmtPct(val)}</td>`;
+    }).join("")}</tr>`).join("") + `</tbody></table>`;
+
+  // Delay Histogram
+  const buckets = [
+    ["Early (<0d)", 0.228, "#0D9488"], ["On Time (0d)", 0.181, "#10B981"],
+    ["1-2d Late", 0.362, "#F59E0B"], ["3+d Late", 0.186, "#EF4444"], ["Canceled", 0.043, "#94A3B8"]
+  ];
+  const maxB = 0.40;
+  document.getElementById("delayHist").innerHTML = `<svg viewBox="0 0 510 152" style="height:152px;">` +
+    buckets.map(([lbl,p,c],i) => {
+      const x = 22 + i*96, h = (p/maxB)*108, y = 122-h;
+      return `<rect x="${x}" y="${y}" width="62" height="${h}" rx="5" fill="${c}"/>
+              <text x="${x+31}" y="${y-5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F2A4A">${fmtPct(p)}</text>
+              <text x="${x+31}" y="140" text-anchor="middle" font-size="9.5" fill="#475569">${lbl}</text>`;
+    }).join("") + `<line x1="10" y1="122" x2="500" y2="122" stroke="#CBD5E1"/></svg>`;
+
+  // PAGE 3: PRODUCTS
+  renderKPIs("p3Kpis", [
+    { label:"Gross Margin %", val:fmtPct(s.margin), delta:`Net profit / Net sales`, cls:"teal" },
+    { label:"Avg Discount Rate", val:"10.2%", delta:`Peak promo ceiling: <b>25%</b>`, cls:"amber" },
+    { label:"Total Units Sold", val:fmtNum(384079 * s.scale), delta:`Avg 2.13 units / line`, cls:"" },
+    { label:"Loss-Making Items", val:fmtNum(33819 * s.scale), delta:`<span class="down">18.7%</span> negative margin`, cls:"red" }
+  ]);
+
+  const cats = [
+    { name:"Fishing",          sales:6.93, margin:12.4, dept:"Fan Shop" },
+    { name:"Cleats",           sales:4.43, margin:11.6, dept:"Apparel" },
+    { name:"Camping & Hiking", sales:4.12, margin:10.9, dept:"Fan Shop" },
+    { name:"Cardio Equipment", sales:3.69, margin:11.1, dept:"Footwear" },
+    { name:"Women's Apparel",  sales:3.15, margin:12.1, dept:"Golf" },
+    { name:"Water Sports",     sales:3.11, margin:10.4, dept:"Fan Shop" },
+    { name:"Men's Footwear",   sales:2.89, margin:11.2, dept:"Apparel" },
+    { name:"Shop By Sport",    sales:1.31, margin:9.8,  dept:"Apparel" }
+  ];
+  document.getElementById("scatterChart").innerHTML = `<svg viewBox="0 0 600 182" style="height:182px;">
+    <rect x="44" y="14" width="540" height="140" fill="#F8FAFC" rx="4"/>
+    <line x1="314" y1="14" x2="314" y2="154" stroke="#CBD5E1" stroke-dasharray="4 4"/>
+    <line x1="44" y1="84" x2="584" y2="84" stroke="#CBD5E1" stroke-dasharray="4 4"/>
+    ${cats.map((c,i) => {
+      const cx = 60 + (c.sales/7.6)*500;
+      const cy = 148 - ((c.margin-9.2)/3.8)*124;
+      const col = c.margin >= 11.5 ? "#0D9488" : c.margin >= 10.6 ? "#1E64B7" : "#F59E0B";
+      return `<circle cx="${cx}" cy="${cy}" r="${8+c.sales*2}" fill="${col}" opacity="0.78" stroke="#fff" stroke-width="1.5"/>
+              <text x="${cx}" y="${cy-12-c.sales}" text-anchor="middle" font-size="9" font-weight="600" fill="#0F2A4A">${c.name}</text>`;
+    }).join("")}
+    <text x="314" y="172" text-anchor="middle" font-size="9.5" fill="#64748B">Gross Sales ($M) →</text>
+    <text x="14" y="84" font-size="9.5" fill="#64748B" transform="rotate(-90 14 84)" text-anchor="middle">Margin % →</text>
+  </svg>`;
+
+  document.getElementById("topCatBars").innerHTML = `<div class="hbar-list">` +
+    cats.slice(0,5).map(c => {
+      const pft = c.sales * c.margin * 10 * s.scale;
+      return `<div class="hbar-item">
+        <div class="hbar-top"><span class="hbar-name">${c.name}</span><span class="hbar-num"><b>$${(pft).toFixed(1)}K</b> (${c.margin}%)</span></div>
+        <div class="hbar-track"><div class="hbar-fill" style="width:${(c.sales/7.2)*100}%;background:#0D9488"></div></div>
+      </div>`;
+    }).join("") + `</div>`;
+
+  document.getElementById("prodTable").innerHTML = `
+    <thead><tr><th>Category</th><th>Department</th><th class="num">Sales ($M)</th><th class="num">Profit ($K)</th><th class="num">Margin %</th><th class="num">Late Risk</th></tr></thead>
+    <tbody>${cats.slice(0,5).map((c,i) => {
+      const lr = 0.51 + (i%3)*0.029;
+      return `<tr><td><b>${c.name}</b></td><td>${c.dept}</td><td class="num">$${(c.sales*s.scale).toFixed(2)}M</td><td class="num">$${(c.sales*c.margin*10*s.scale).toFixed(1)}K</td>
+      <td class="num"><span class="pill ${c.margin>=11.5?'green':'teal'}">${c.margin.toFixed(1)}%</span></td>
+      <td class="num"><span class="status-dot" style="background:${lr>0.55?'#EF4444':'#F59E0B'}"></span>${fmtPct(lr)}</td></tr>`;
+    }).join("")}</tbody>`;
+
+  // PAGE 4: RISK & CUSTOMERS
+  const fraudCnt = 1528 * s.scale, cancCnt = 1315 * s.scale;
+  renderKPIs("p4Kpis", [
+    { label:"Unique Customers", val:fmtNum(20652 * s.scale), delta:`Active global accounts`, cls:"navy" },
+    { label:"Avg Order Value (AOV)", val:"$502.71", delta:`$1,600.54 sales / customer`, cls:"" },
+    { label:"Suspected Fraud Orders", val:fmtNum(fraudCnt), delta:`<span class="down">2.3%</span> of all orders`, cls:"red" },
+    { label:"Canceled Orders", val:fmtNum(cancCnt), delta:`<b>2.0%</b> cancellation rate`, cls:"amber" }
+  ]);
+
+  renderDonut("segDonut", [
+    { label:"Consumer",    val:0.518, color:"#1E64B7" },
+    { label:"Corporate",   val:0.303, color:"#0D9488" },
+    { label:"Home Office", val:0.179, color:"#0F2A4A" }
+  ], fmtNum(20652*s.scale), "Customers");
+
+  const payRisk = [
+    ["TRANSFER", 0.081, 0.048], ["PAYMENT", 0.000, 0.015], ["DEBIT", 0.000, 0.011], ["CASH", 0.000, 0.009]
+  ];
+  document.getElementById("riskPayment").innerHTML = `<div style="display:flex;flex-direction:column;gap:14px;margin-top:12px">` +
+    payRisk.map(([p,f,c]) => `
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px">
+          <b>${p}</b><span style="color:#64748B">Fraud: <b style="color:#DC2626">${fmtPct(f)}</b> • Cancel: <b style="color:#D97706">${fmtPct(c)}</b></span>
+        </div>
+        <div style="display:flex;gap:4px">
+          <div style="height:10px;width:${Math.max(2,f/0.10*100)}%;background:#EF4444;border-radius:4px"></div>
+          <div style="height:10px;width:${Math.max(4,c/0.10*100)}%;background:#F59E0B;border-radius:4px"></div>
+        </div>
+      </div>`).join("") + `</div>`;
+
+  const riskOrders = [
+    ["#75842", "TRANSFER", "Europe", "First Class", "$1,249.90", "SUSPECTED_FRAUD", "red"],
+    ["#74118", "TRANSFER", "LATAM", "Second Class", "$899.96", "SUSPECTED_FRAUD", "red"],
+    ["#72904", "DEBIT", "Pacific Asia", "First Class", "$649.98", "Late delivery (+3d)", "amber"],
+    ["#71563", "PAYMENT", "USCA", "Standard Class", "$499.98", "CANCELED", "amber"],
+    ["#70812", "DEBIT", "Africa", "Second Class", "$399.98", "Late delivery (+4d)", "amber"]
+  ];
+  document.getElementById("riskTable").innerHTML = `
+    <thead><tr><th>Order ID</th><th>Payment</th><th>Market</th><th>Shipping Mode</th><th class="num">Net Sales</th><th>Exception Status</th></tr></thead>
+    <tbody>${riskOrders.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="num">${r[4]}</td><td><span class="pill ${r[6]}">${r[5]}</span></td></tr>`).join("")}</tbody>`;
+}
+
+// Nav switching
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    const id = btn.dataset.page;
+    document.getElementById(id).classList.add("active");
+    document.getElementById("pageTitle").textContent = PAGE_META[id][0];
+    document.getElementById("pageSub").textContent = PAGE_META[id][1];
+  });
+});
+
+["fYear","fMarket","fMode","fSeg"].forEach(id => document.getElementById(id).addEventListener("change", renderAll));
+document.getElementById("resetBtn").addEventListener("click", () => {
+  fYear.value = fMarket.value = fMode.value = fSeg.value = "ALL";
+  renderAll();
+});
+renderAll();
+</script>
+</body>
+</html>

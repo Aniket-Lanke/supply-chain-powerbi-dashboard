@@ -1,0 +1,25 @@
+relationship 8f1a2c3d-4e5f-4a6b-8c7d-000000000001
+	fromColumn: Fact_Orders.OrderDate
+	toColumn: Dim_Date.Date
+
+relationship 8f1a2c3d-4e5f-4a6b-8c7d-000000000002
+	fromColumn: Fact_Orders.'Customer Id'
+	toColumn: Dim_Customer.'Customer Id'
+
+relationship 8f1a2c3d-4e5f-4a6b-8c7d-000000000003
+	fromColumn: Fact_Orders.'Product Card Id'
+	toColumn: Dim_Product.'Product Card Id'
+
+relationship 8f1a2c3d-4e5f-4a6b-8c7d-000000000004
+	fromColumn: Fact_Orders.LocationKey
+	toColumn: Dim_Location.LocationKey
+
+relationship 8f1a2c3d-4e5f-4a6b-8c7d-000000000005
+	fromColumn: Fact_Orders.'Shipping Mode'
+	toColumn: Dim_Shipping.'Shipping Mode'
+
+relationship 53f86acb-7715-4be4-8c4c-424abecd2339
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Orders.ShippingDate
+	toColumn: LocalDateTable_ddf5eabc-8be2-4daf-b4d2-78ac922bdf43.Date
+

@@ -1,0 +1,97 @@
+table Dim_Date
+	lineageTag: 33333333-3333-4333-8333-000000000001
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 33333333-3333-4333-8333-000000000101
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 33333333-3333-4333-8333-000000000102
+		sourceColumn: [Year]
+
+	column 'Quarter No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 33333333-3333-4333-8333-000000000103
+		sourceColumn: [Quarter No]
+
+	column Quarter
+		dataType: string
+		lineageTag: 33333333-3333-4333-8333-000000000104
+		sourceColumn: [Quarter]
+
+	column Year-Quarter
+		dataType: string
+		lineageTag: 33333333-3333-4333-8333-000000000105
+		sourceColumn: [Year-Quarter]
+		sortByColumn: YearQuarterSort
+
+	column YearQuarterSort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 33333333-3333-4333-8333-000000000106
+		sourceColumn: [YearQuarterSort]
+
+	column 'Month No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 33333333-3333-4333-8333-000000000107
+		sourceColumn: [Month No]
+
+	column 'Month Name'
+		dataType: string
+		lineageTag: 33333333-3333-4333-8333-000000000108
+		sourceColumn: [Month Name]
+		sortByColumn: 'Month No'
+
+	column 'Month Short'
+		dataType: string
+		lineageTag: 33333333-3333-4333-8333-000000000109
+		sourceColumn: [Month Short]
+		sortByColumn: 'Month No'
+
+	column Year-Month
+		dataType: string
+		lineageTag: 33333333-3333-4333-8333-000000000110
+		sourceColumn: [Year-Month]
+		sortByColumn: YearMonthSort
+
+	column YearMonthSort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 33333333-3333-4333-8333-000000000111
+		sourceColumn: [YearMonthSort]
+
+	column 'Is Weekend'
+		dataType: string
+		lineageTag: 33333333-3333-4333-8333-000000000112
+		sourceColumn: [Is Weekend]
+
+	partition Dim_Date = calculated
+		mode: import
+		source =
+				ADDCOLUMNS(
+					CALENDAR(DATE(2015, 1, 1), DATE(2018, 12, 31)),
+					"Year", YEAR([Date]),
+					"Quarter No", QUARTER([Date]),
+					"Quarter", "Q" & QUARTER([Date]),
+					"Year-Quarter", YEAR([Date]) & " Q" & QUARTER([Date]),
+					"YearQuarterSort", YEAR([Date]) * 10 + QUARTER([Date]),
+					"Month No", MONTH([Date]),
+					"Month Name", FORMAT([Date], "MMMM"),
+					"Month Short", FORMAT([Date], "MMM"),
+					"Year-Month", FORMAT([Date], "MMM YYYY"),
+					"YearMonthSort", YEAR([Date]) * 100 + MONTH([Date]),
+					"Is Weekend", IF(WEEKDAY([Date], 2) >= 6, "Weekend", "Weekday")
+				)
+

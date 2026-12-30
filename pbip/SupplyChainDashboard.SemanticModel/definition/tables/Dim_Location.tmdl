@@ -1,0 +1,61 @@
+table Dim_Location
+	lineageTag: 66666666-6666-4666-8666-000000000001
+
+	column LocationKey
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 66666666-6666-4666-8666-000000000101
+		sourceColumn: LocationKey
+
+	column Market
+		dataType: string
+		lineageTag: 66666666-6666-4666-8666-000000000102
+		sourceColumn: Market
+
+	column Region
+		dataType: string
+		lineageTag: 66666666-6666-4666-8666-000000000103
+		sourceColumn: Region
+
+	column Country
+		dataType: string
+		lineageTag: 66666666-6666-4666-8666-000000000104
+		dataCategory: Country
+		sourceColumn: Country
+
+	column State
+		dataType: string
+		lineageTag: 66666666-6666-4666-8666-000000000105
+		dataCategory: StateOrProvince
+		sourceColumn: State
+
+	column City
+		dataType: string
+		lineageTag: 66666666-6666-4666-8666-000000000106
+		dataCategory: City
+		sourceColumn: City
+
+	column Latitude
+		dataType: double
+		lineageTag: 66666666-6666-4666-8666-000000000107
+		dataCategory: Latitude
+		sourceColumn: Latitude
+
+	column Longitude
+		dataType: double
+		lineageTag: 66666666-6666-4666-8666-000000000108
+		dataCategory: Longitude
+		sourceColumn: Longitude
+
+	partition Dim_Location = m
+		mode: import
+		source =
+				let
+				    Source = stg_DataCo_Raw,
+				    SelectedCols = Table.SelectColumns(Source, {"LocationKey", "Market", "Order Region", "Order Country", "Order State", "Order City", "Latitude", "Longitude"}),
+				    RemovedDupes = Table.Distinct(SelectedCols, {"LocationKey"}),
+				    Renamed = Table.RenameColumns(RemovedDupes, {{"Order Region", "Region"}, {"Order Country", "Country"}, {"Order State", "State"}, {"Order City", "City"}})
+				in
+				    Renamed
+
