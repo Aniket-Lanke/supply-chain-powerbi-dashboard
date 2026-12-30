@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["_Measures","Fact_Orders","Dim_Product","Dim_Customer","Dim_Location","Dim_Shipping","p_SourceFilePath","stg_DataCo_Raw"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table _Measures
+ref table Fact_Orders
+ref table Dim_Date
+ref table Dim_Product
+ref table Dim_Customer
+ref table Dim_Location
+ref table Dim_Shipping
+ref table DateTableTemplate_3f836f25-0664-4afd-b89a-18a0985acbb9
+ref table LocalDateTable_ddf5eabc-8be2-4daf-b4d2-78ac922bdf43
+
+ref cultureInfo en-US
+

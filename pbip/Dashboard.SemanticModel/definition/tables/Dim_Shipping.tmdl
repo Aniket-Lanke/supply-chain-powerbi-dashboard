@@ -1,0 +1,41 @@
+table Dim_Shipping
+	lineageTag: 77777777-7777-4777-8777-000000000001
+
+	column 'Shipping Mode'
+		dataType: string
+		isKey
+		lineageTag: 77777777-7777-4777-8777-000000000101
+		sourceColumn: Shipping Mode
+		sortByColumn: 'Mode Rank'
+
+	column 'SLA Target Days'
+		dataType: int64
+		formatString: 0
+		lineageTag: 77777777-7777-4777-8777-000000000102
+		sourceColumn: SLA Target Days
+
+	column 'Mode Rank'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 77777777-7777-4777-8777-000000000103
+		sourceColumn: Mode Rank
+
+	column 'Service Tier'
+		dataType: string
+		lineageTag: 77777777-7777-4777-8777-000000000104
+		sourceColumn: Service Tier
+
+	partition Dim_Shipping = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows({
+				        {"Same Day", 0, 1, "Express"},
+				        {"First Class", 1, 2, "Priority"},
+				        {"Second Class", 2, 3, "Expedited"},
+				        {"Standard Class", 4, 4, "Economy"}
+				    }, type table [#"Shipping Mode" = text, #"SLA Target Days" = Int64.Type, #"Mode Rank" = Int64.Type, #"Service Tier" = text])
+				in
+				    Source
+

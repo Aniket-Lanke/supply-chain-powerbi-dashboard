@@ -1,0 +1,53 @@
+table Dim_Product
+	lineageTag: 44444444-4444-4444-8444-000000000001
+
+	column 'Product Card Id'
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 44444444-4444-4444-8444-000000000101
+		sourceColumn: Product Card Id
+
+	column 'Product Name'
+		dataType: string
+		lineageTag: 44444444-4444-4444-8444-000000000102
+		sourceColumn: Product Name
+
+	column 'Category Id'
+		dataType: int64
+		formatString: 0
+		lineageTag: 44444444-4444-4444-8444-000000000103
+		sourceColumn: Category Id
+
+	column 'Category Name'
+		dataType: string
+		lineageTag: 44444444-4444-4444-8444-000000000104
+		sourceColumn: Category Name
+
+	column 'Department Id'
+		dataType: int64
+		formatString: 0
+		lineageTag: 44444444-4444-4444-8444-000000000105
+		sourceColumn: Department Id
+
+	column 'Department Name'
+		dataType: string
+		lineageTag: 44444444-4444-4444-8444-000000000106
+		sourceColumn: Department Name
+
+	column 'Product Price'
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 44444444-4444-4444-8444-000000000107
+		sourceColumn: Product Price
+
+	partition Dim_Product = m
+		mode: import
+		source =
+				let
+				    Source = stg_DataCo_Raw,
+				    SelectedCols = Table.SelectColumns(Source, {"Product Card Id", "Product Name", "Category Id", "Category Name", "Department Id", "Department Name", "Product Price"}),
+				    RemovedDupes = Table.Distinct(SelectedCols, {"Product Card Id"})
+				in
+				    RemovedDupes
+

@@ -1,0 +1,151 @@
+table _Measures
+	lineageTag: 22222222-2222-4222-8222-000000000001
+
+	measure 'Total Gross Sales' = SUM(Fact_Orders[Gross Sales])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 1. Sales & Profitability
+		lineageTag: 22222222-2222-4222-8222-000000000101
+
+	measure 'Total Net Sales' = SUM(Fact_Orders[Net Sales])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 1. Sales & Profitability
+		lineageTag: 22222222-2222-4222-8222-000000000102
+
+	measure 'Total Profit' = SUM(Fact_Orders[Order Profit])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 1. Sales & Profitability
+		lineageTag: 22222222-2222-4222-8222-000000000103
+
+	measure 'Profit Margin %' = DIVIDE([Total Profit], [Total Net Sales], 0)
+		formatString: 0.0%
+		displayFolder: 1. Sales & Profitability
+		lineageTag: 22222222-2222-4222-8222-000000000104
+
+	measure 'Avg Discount Rate %' = AVERAGE(Fact_Orders[Discount Rate])
+		formatString: 0.0%
+		displayFolder: 1. Sales & Profitability
+		lineageTag: 22222222-2222-4222-8222-000000000105
+
+	measure 'Loss-Making Items' = CALCULATE(COUNTROWS(Fact_Orders), Fact_Orders[Order Profit] < 0)
+		formatString: #,0
+		displayFolder: 1. Sales & Profitability
+		lineageTag: 22222222-2222-4222-8222-000000000106
+
+	measure 'Total Order Items' = COUNTROWS(Fact_Orders)
+		formatString: #,0
+		displayFolder: 2. Orders & Volume
+		lineageTag: 22222222-2222-4222-8222-000000000201
+
+	measure 'Total Orders' = DISTINCTCOUNT(Fact_Orders[Order Id])
+		formatString: #,0
+		displayFolder: 2. Orders & Volume
+		lineageTag: 22222222-2222-4222-8222-000000000202
+
+	measure 'Total Units Sold' = SUM(Fact_Orders[Quantity])
+		formatString: #,0
+		displayFolder: 2. Orders & Volume
+		lineageTag: 22222222-2222-4222-8222-000000000203
+
+	measure 'Avg Order Value (AOV)' = DIVIDE([Total Net Sales], [Total Orders], 0)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 2. Orders & Volume
+		lineageTag: 22222222-2222-4222-8222-000000000204
+
+	measure 'Unique Customers' = DISTINCTCOUNT(Fact_Orders[Customer Id])
+		formatString: #,0
+		displayFolder: 2. Orders & Volume
+		lineageTag: 22222222-2222-4222-8222-000000000205
+
+	measure 'Late Order Items' = CALCULATE(COUNTROWS(Fact_Orders), Fact_Orders[Late Delivery Flag] = 1)
+		formatString: #,0
+		displayFolder: 3. Delivery & SLA
+		lineageTag: 22222222-2222-4222-8222-000000000301
+
+	measure 'Late Delivery Rate %' = DIVIDE([Late Order Items], [Total Order Items], 0)
+		formatString: 0.0%
+		displayFolder: 3. Delivery & SLA
+		lineageTag: 22222222-2222-4222-8222-000000000302
+
+	measure 'On-Time Delivery Rate %' =
+			DIVIDE(
+				CALCULATE(COUNTROWS(Fact_Orders), Fact_Orders[Delivery Status] IN {"Shipping on time", "Advance shipping"}),
+				CALCULATE(COUNTROWS(Fact_Orders), Fact_Orders[Delivery Status] <> "Shipping canceled"),
+				0
+			)
+		formatString: 0.0%
+		displayFolder: 3. Delivery & SLA
+		lineageTag: 22222222-2222-4222-8222-000000000303
+
+	measure 'Avg Actual Shipping Days' = AVERAGE(Fact_Orders[Actual Shipping Days])
+		formatString: 0.00
+		displayFolder: 3. Delivery & SLA
+		lineageTag: 22222222-2222-4222-8222-000000000304
+
+	measure 'Avg Scheduled Shipping Days' = AVERAGE(Fact_Orders[Scheduled Shipping Days])
+		formatString: 0.00
+		displayFolder: 3. Delivery & SLA
+		lineageTag: 22222222-2222-4222-8222-000000000305
+
+	measure 'Avg Shipping Variance Days' = AVERAGE(Fact_Orders[Shipping Variance Days])
+		formatString: +0.00;-0.00;0.00
+		displayFolder: 3. Delivery & SLA
+		lineageTag: 22222222-2222-4222-8222-000000000306
+
+	measure 'Canceled Orders' = CALCULATE(DISTINCTCOUNT(Fact_Orders[Order Id]), Fact_Orders[Canceled Flag] = 1)
+		formatString: #,0
+		displayFolder: 4. Risk & Exceptions
+		lineageTag: 22222222-2222-4222-8222-000000000401
+
+	measure 'Cancellation Rate %' = DIVIDE([Canceled Orders], [Total Orders], 0)
+		formatString: 0.0%
+		displayFolder: 4. Risk & Exceptions
+		lineageTag: 22222222-2222-4222-8222-000000000402
+
+	measure 'Suspected Fraud Orders' = CALCULATE(DISTINCTCOUNT(Fact_Orders[Order Id]), Fact_Orders[Suspected Fraud Flag] = 1)
+		formatString: #,0
+		displayFolder: 4. Risk & Exceptions
+		lineageTag: 22222222-2222-4222-8222-000000000403
+
+	measure 'Fraud Rate %' = DIVIDE([Suspected Fraud Orders], [Total Orders], 0)
+		formatString: 0.0%
+		displayFolder: 4. Risk & Exceptions
+		lineageTag: 22222222-2222-4222-8222-000000000404
+
+	measure 'Sales PY' = CALCULATE([Total Net Sales], SAMEPERIODLASTYEAR(Dim_Date[Date]))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		displayFolder: 5. Time Intelligence
+		lineageTag: 22222222-2222-4222-8222-000000000501
+
+	measure 'Sales YoY %' = DIVIDE([Total Net Sales] - [Sales PY], [Sales PY], 0)
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 5. Time Intelligence
+		lineageTag: 22222222-2222-4222-8222-000000000502
+
+	measure 'Late Rate Color' =
+			VAR _rate = [Late Delivery Rate %]
+			RETURN
+				SWITCH(
+					TRUE(),
+					_rate >= 0.55, "#EF4444",
+					_rate >= 0.40, "#F59E0B",
+					"#10B981"
+				)
+		displayFolder: 6. Dynamic Formatting
+		lineageTag: 22222222-2222-4222-8222-000000000601
+
+	column _Placeholder
+		dataType: string
+		lineageTag: f985fdd6-5631-4c58-8827-6c730c701ef3
+		summarizeBy: none
+		sourceColumn: _Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table({"_Placeholder"}, {})
+				in
+				    Source
+
